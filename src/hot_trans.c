@@ -242,17 +242,18 @@ int main(int argc, char *argv[])
 		printf("* Waiting for client to connect... *\n");
 		printf("************************************\n");
 	}
+
 #ifdef WITH_UNIRDMA
 	user_param.use_unirdma = 1;
 	user_param.uni_type = HOT_CHANNEL;
-        ctx.unirdma_channel = ctx_open_unirdma_channel(ib_dev, &user_param);
-        if (!ctx.unirdma_channel) {
-                fprintf(stderr, " Couldn't create unirdma channel\n");
-                goto free_devname;
-        }
-        user_param.with_io = open("/tmp/perfdata",O_CREAT | O_RDWR | O_TRUNC, 0777);
+	fprintf(stderr, "perftest create unirdma channel\n");
+    ctx.unirdma_channel = ctx_open_unirdma_channel(ib_dev, &user_param);
+    if (!ctx.unirdma_channel) {
+            fprintf(stderr, " Couldn't create unirdma channel\n");
+            goto free_devname;
+    }
+    user_param.with_io = open("/tmp/perfdata",O_CREAT | O_RDWR | O_TRUNC, 0777);
 #endif
-
 
 	/* Initialize the connection and print the local data. */
 	if (establish_connection(&user_comm)) {

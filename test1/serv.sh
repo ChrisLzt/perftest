@@ -1,5 +1,5 @@
 #!/bin/sh
 
-. ./env.sh
+source ../env.sh
 
-../ib_send_lat --ib-dev mlx5_1 --output latency
+../ib_write_bw --ib-dev mlx5_0 --output bandwidth

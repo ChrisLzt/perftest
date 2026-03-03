@@ -34,7 +34,7 @@ ACLOCAL_AMFLAGS= -I m4
 AUTOMAKE_OPTIONS= subdir-objects
 
 noinst_LIBRARIES = libperftest.a
-libperftest_a_SOURCES = src/get_clock.c src/perftest_communication.c src/perftest_parameters.c src/perftest_resources.c src/perftest_counters.c src/host_memory.c src/mmap_memory.c
+libperftest_a_SOURCES = src/get_clock.c src/perftest_communication.c src/perftest_parameters.c src/perftest_resources.c src/perftest_counters.c src/host_memory.c src/mmap_memory.c src/heat_predict/heat_wrapper.cc src/ycsb/ycsb_wrapper.cc
 noinst_HEADERS = src/get_clock.h src/perftest_communication.h src/perftest_parameters.h src/perftest_resources.h src/perftest_counters.h src/memory.h src/host_memory.h src/mmap_memory.h src/cuda_memory.h src/rocm_memory.h src/neuron_memory.h src/hl_memory.h src/mlu_memory.h
 
 if CUDA
@@ -61,7 +61,7 @@ if OPENCL
 libperftest_a_SOURCES += src/opencl_memory.c
 endif
 
-bin_PROGRAMS = ib_send_bw ib_send_lat data_send hot_trans ib_write_lat ib_write_bw ib_read_lat ib_read_bw ib_atomic_lat ib_atomic_bw
+bin_PROGRAMS = ib_send_bw ib_send_lat data_send hot_trans hp_bench ib_write_lat ib_write_bw ib_read_lat ib_read_bw ib_atomic_lat ib_atomic_bw
 bin_SCRIPTS = run_perftest_loopback run_perftest_multi_devices
 
 # Non-source man pages:
@@ -121,6 +121,10 @@ SUFFIXES= .cu
 	$(NVCC) -DHAVE_CONFIG_H $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) -o $@ -c $< $(NVCCFLAGS)
 endif
 
+AM_CPPFLAGS = -I$(srcdir)/src \
+              -I$(srcdir)/src/heat_predict \
+              -I$(srcdir)/src/ycsb \
+              -D_GNU_SOURCE
 
 ib_send_bw_SOURCES = src/send_bw.c src/multicast_resources.c src/multicast_resources.h
 ib_send_bw_LDADD = libperftest.a $(LIBUMAD) $(LIBMATH) $(LIBMLX4) $(LIBMLX5) $(LIBEFA) $(LIBHNS)
@@ -133,6 +137,10 @@ data_send_LDADD = libperftest.a $(LIBUMAD) $(LIBMATH) $(LIBMLX4) $(LIBMLX5) $(LI
 
 hot_trans_SOURCES = src/hot_trans.c src/multicast_resources.c src/multicast_resources.h
 hot_trans_LDADD = libperftest.a $(LIBUMAD) $(LIBMATH) $(LIBMLX4) $(LIBMLX5) $(LIBEFA) $(LIBHNS)
+
+hp_bench_SOURCES = src/hp_bench.c src/multicast_resources.c src/multicast_resources.h
+hp_bench_LDADD = libperftest.a $(LIBUMAD) $(LIBMATH) $(LIBMLX4) $(LIBMLX5) $(LIBEFA) $(LIBHNS)
+hp_bench_LINK = $(CXXLINK)
 
 ib_write_lat_SOURCES = src/write_lat.c
 ib_write_lat_LDADD = libperftest.a $(LIBMATH)  $(LIBMLX4) $(LIBMLX5) $(LIBEFA) $(LIBHNS)

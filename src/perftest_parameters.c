@@ -4377,7 +4377,7 @@ void print_report_lat (struct perftest_parameters *user_param)
 	}
 
 	if (user_param->output == OUTPUT_LAT)
-		printf("%lf\n",average);
+		printf("average : %lf\n",average);
 	else {
 		printf(REPORT_FMT_LAT,
 				(unsigned long)user_param->size,

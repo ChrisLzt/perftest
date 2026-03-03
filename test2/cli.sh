@@ -1,9 +1,9 @@
 #!/bin/sh
 
-. ./env.sh
+source ../env.sh
 
-echo "Start data client"
-../data_send --ib-dev mlx5_1 --size 524288 --duration 10 --port 18515  ${SERVERIP} > /dev/null 2>&1 &
+# echo "Start data client"
+# ../data_send --ib-dev mlx5_0 --size 524288 --port 18515 --output latency ${SERVERIP}
 
 echo "Start hot data client"
-../hot_trans --ib-dev mlx5_1 --size 524288 --port 18516 --output latency  ${SERVERIP}
+../hot_trans --ib-dev mlx5_0 --size 524288 --port 18516 --output latency ${SERVERIP}

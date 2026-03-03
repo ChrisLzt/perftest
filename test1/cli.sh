@@ -1,8 +1,5 @@
 #!/bin/sh
 
-. ./env.sh
+source ../env.sh
 
-#echo "${LD_LIBRARY_PATH}"
-echo "SERVER:${SERVERIP}"
-
-../ib_send_lat --ib-dev mlx5_1 --output latency ${SERVERIP}
+../ib_write_bw --ib-dev mlx5_0 --output bandwidth ${SERVERIP}

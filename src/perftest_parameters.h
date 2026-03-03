@@ -100,7 +100,7 @@
 #define DEF_IB_PORT2  (2)
 #define DEF_SIZE_BW   (65536)
 #define DEF_SIZE_LAT  (2)
-#define DEF_ITERS     (1000)
+#define DEF_ITERS     (100000)
 #define DEF_ITERS_WB  (5000)
 #define DEF_TX_BW     (128)
 #define DEF_TX_LAT    (1)

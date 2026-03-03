@@ -414,7 +414,7 @@ static inline struct ibv_qp *encap_create_qp(struct pingpong_context *ctx, struc
 }
 static inline struct ibv_qp *encap_create_qp_ex(struct pingpong_context *ctx, struct ibv_context *context, struct ibv_qp_init_attr_ex *qp_init_attr_ex)
 {
-	return ibv_create_qp_ex(context,qp_init_attr);
+	return ibv_create_qp_ex(context,qp_init_attr_ex);
 }
 static inline int encap_destroy_qp(struct pingpong_context *ctx, struct ibv_qp *qp)
 {

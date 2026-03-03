@@ -211,22 +211,13 @@ int main(int argc, char *argv[])
 		fprintf(stderr," Unable to find the Infiniband/RoCE device\n");
 		goto return_error;
 	}
+
 	/* Getting the relevant context from the device */
 	ctx.context = ctx_open_device(ib_dev, &user_param);
 	if (!ctx.context) {
 		fprintf(stderr, " Couldn't get context for the device\n");
 		goto free_devname;
 	}
-#ifdef WITH_UNIRDMA
-	user_param.use_unirdma = 1;
-	user_param.uni_type = COLD_CHANNEL;
-	fprintf(stderr, "perftest create unirdma channel\n");
-	ctx.unirdma_channel = ctx_open_unirdma_channel(ib_dev, &user_param);
-	if (!ctx.unirdma_channel) {
-		fprintf(stderr, " Couldn't create unirdma channel\n");
-		goto free_devname;
-	}
-#endif
 
 	/* Verify user parameters that require the device context,
 	 * the function will print the relevent error info. */
@@ -251,6 +242,17 @@ int main(int argc, char *argv[])
 		printf("* Waiting for client to connect... *\n");
 		printf("************************************\n");
 	}
+
+#ifdef WITH_UNIRDMA
+	user_param.use_unirdma = 1;
+	user_param.uni_type = COLD_CHANNEL;
+	fprintf(stderr, "perftest create unirdma channel\n");
+	ctx.unirdma_channel = ctx_open_unirdma_channel(ib_dev, &user_param);
+	if (!ctx.unirdma_channel) {
+		fprintf(stderr, " Couldn't create unirdma channel\n");
+		goto free_devname;
+	}
+#endif
 
 	/* Initialize the connection and print the local data. */
 	if (establish_connection(&user_comm)) {
@@ -307,7 +309,7 @@ int main(int argc, char *argv[])
 	}
 
 	/* Print basic test information. */
-	// ctx_print_test_info(&user_param);
+	ctx_print_test_info(&user_param);
 
 	for (i=0; i < user_param.num_of_qps; i++) {
 
@@ -403,15 +405,17 @@ int main(int argc, char *argv[])
 			goto destroy_ctx;
 		}
 	}
-	// if (user_param.output == FULL_VERBOSITY) {
-	// 	printf(RESULT_LINE);
-	// 	printf("%s",(user_param.test_type == ITERATIONS) ? RESULT_FMT_LAT : RESULT_FMT_LAT_DUR);
-	// 	printf((user_param.cpu_util_data.enable ? RESULT_EXT_CPU_UTIL : RESULT_EXT));
-	// }
+	if (user_param.output == FULL_VERBOSITY) {
+		printf(RESULT_LINE);
+		printf("%s",(user_param.test_type == ITERATIONS) ? RESULT_FMT_LAT : RESULT_FMT_LAT_DUR);
+		printf((user_param.cpu_util_data.enable ? RESULT_EXT_CPU_UTIL : RESULT_EXT));
+	}
 
 	ctx_set_send_wqes(&ctx,&user_param,rem_dest);
 
 	if (user_param.test_method == RUN_ALL) {
+		// printf("RUN_ALL\nuser_param.test_method : %d\n", user_param.test_method);
+
 		if (user_param.connection_type == UD)
 			size_max_pow = (int)MSG_SZ_2_EXP(MTU_SIZE(user_param.curr_mtu)) + 1;
 		else if (user_param.connection_type == SRD)
@@ -441,10 +445,11 @@ int main(int argc, char *argv[])
 				goto free_mem;
 			}
 
-			// user_param.test_type == ITERATIONS ? print_report_lat(&user_param) : print_report_lat_duration(&user_param);
+			user_param.test_type == ITERATIONS ? print_report_lat(&user_param) : print_report_lat_duration(&user_param);
 		}
 
 	} else {
+		// printf("Not RUN_ALL\nuser_param.test_method : %d\n", user_param.test_method);
 
 		/* Post recevie recv_wqes fo current message size */
 		if (ctx_set_recv_wqes(&ctx,&user_param)) {
@@ -466,12 +471,12 @@ int main(int argc, char *argv[])
 			goto free_mem;
 		}
 
-		// user_param.test_type == ITERATIONS ? print_report_lat(&user_param) : print_report_lat_duration(&user_param);
+		user_param.test_type == ITERATIONS ? print_report_lat(&user_param) : print_report_lat_duration(&user_param);
 	}
 
-	// if (user_param.output == FULL_VERBOSITY) {
-	// 	printf(RESULT_LINE);
-	// }
+	if (user_param.output == FULL_VERBOSITY) {
+		printf(RESULT_LINE);
+	}
 
 	if (ctx_close_connection(&user_comm,my_dest,rem_dest)) {
 		fprintf(stderr,"Failed to close connection between server and client\n");
